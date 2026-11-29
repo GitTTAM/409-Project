@@ -5,7 +5,6 @@ Matt leads validation and testing, with testing help from Steven and Devin.
 Each function takes a Grammar and returns a new Grammar. Until those functions
 are ready, the pipeline stops at the first missing step and lists what is left.
 """
-
 from dataclasses import dataclass
 from typing import Callable, Mapping, Optional, Tuple
 
@@ -13,6 +12,8 @@ from .cnf_validator import CnfReport, validate_cnf
 from .model import Grammar
 from .start_symbol import prepare_start
 from .simplify_grammar import eliminate_ε_prods, eliminate_unit_prods
+
+from .cnf_transforms import remove_useless, replace_terminals, binarize
 
 
 Transform = Callable[[Grammar], Grammar]
@@ -27,12 +28,14 @@ STAGES = (
 
 
 def team_transforms():
-    """The real functions connected so far. Add Devin's three functions here."""
+    """Return the functions used for each conversion step."""
     return {
         "remove_epsilon": eliminate_ε_prods,
         "remove_units": eliminate_unit_prods,
+        "remove_useless": remove_useless,
+        "replace_terminals": replace_terminals,
+        "binarize": binarize,
     }
-
 
 @dataclass(frozen=True)
 class Snapshot:
