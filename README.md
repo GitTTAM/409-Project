@@ -65,7 +65,6 @@ for role-specific commands and test details.
 ## Guides and deliverables
 
 - [Integration and testing](INTEGRATION.md), [demo guide](DEMO.md), and [input walkthrough](STUDENT1_WALKTHROUGH.md).
-- [Matt Lawrence: Roles 1 and 4 write-up](Matt_Lawrence_Roles_1_and_4.docx).
 - [Team report and contribution statement](docs/).
 - [Example inputs](examples/), [complete runs](sample_runs/), and [saved final grammars](examples/final_cnf/).
 

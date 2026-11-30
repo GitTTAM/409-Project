@@ -18,7 +18,6 @@ ROOT_FILES = (
     "DEVIN_HANDOFF.md",
     "STUDENT1_WALKTHROUGH.md",
     "DEMO.md",
-    "Matt_Lawrence_Roles_1_and_4.docx",
 )
 FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs", "docs")
 FILE_TYPES = (".py", ".json", ".txt", ".cfg", ".grammar", ".png", ".md", ".pdf")
