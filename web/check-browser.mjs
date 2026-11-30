@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const server = spawn(process.env.PYTHON || "python3.14", ["-B", "web.py", "--no-browser", "--port", "0"], {
+const server = spawn(process.env.PYTHON || "python3.14", ["-B", "main.py", "--web", "--no-browser", "--port", "0"], {
   cwd: root, stdio: ["ignore", "pipe", "pipe"],
 });
 let serverOutput = "";

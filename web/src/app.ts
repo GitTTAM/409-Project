@@ -221,7 +221,7 @@ async function run(): Promise<void> {
     selectStep(data.snapshots.length - 1);
   } catch (error) {
     if (controller.signal.aborted || revision !== requestRevision) return;
-    errorBox.textContent = "Could not reach the converter. Keep web.py running and try again.";
+    errorBox.textContent = "Could not reach the converter. Keep the launch window open and try again.";
     errorBox.hidden = false;
     setStatus("Connection problem", "error");
   } finally {

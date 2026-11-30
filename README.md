@@ -1,27 +1,27 @@
 # 409 CFG
 
-Convert a context-free grammar to Chomsky Normal Form (CNF) and view each
-conversion step.
+Convert a context-free grammar to Chomsky Normal Form (CNF) and see each step.
+Use Python 3.14, 64-bit. No extra packages needed to run the app.
 
 ## Run
 
-Use Python 3.14, 64-bit. No extra packages needed to run the app.
-Double-click start_web.bat for the browser view, or run from this folder:
+Double-click start.bat, or run:
 
-    python3.14 web.py
+    python3.14 main.py --web
 
 1. Paste a grammar or load an example.
-2. Click Convert grammar to run the conversion and check the result.
-3. Click a numbered step to see the rules, changes, and explanation.
-4. Click Save CNF to download final CNF as a .cfg file.
+2. Click Convert grammar.
+3. Select a numbered step to see its rules and changes.
+4. Use Save CNF to download the final result.
 
-Save input saves your editor text. Clear clears the workspace.
-Editing input clears old results.
-Keep the launch window open while using the browser. Close the window or press Ctrl+C to stop.
+Save input saves your editor text. Clear resets the workspace. Editing input
+clears old results. Keep the launch window open; press Ctrl+C there to stop.
 
-The desktop view is still available through start_gui.bat or python3.14 gui.py.
-Use Run and View step there. The desktop view needs Tkinter and includes Help.
-Both views use the same Python conversion pipeline.
+For the desktop view with a Help menu:
+
+    python3.14 main.py --gui
+
+Both views use the same Python converter. The desktop view needs Tkinter.
 
 ## Grammar input
 
@@ -31,46 +31,32 @@ Both views use the same Python conversion pipeline.
     S -> aSb | epsilon
 
 V lists variables, Sigma lists terminals, and Start names the start variable.
-Separate alternatives with |. Use epsilon for the empty word.
-Declarations are optional, so S -> aSb | epsilon works on its own.
+Use | between alternatives and epsilon for the empty word. Declarations are
+optional, so S -> aSb | epsilon also works alone.
 
 Use spaces when names could be confused: A B means two symbols; AB can be one
 declared name. A terminal such as id counts as one symbol.
 
-For saved command-line inputs, you can also use [JSON](examples/02_start_on_rhs.json).
-JSON fields are variables, terminals, start, and productions. Each production has
-lhs and an rhs array; an empty array [] means epsilon.
+The command line also accepts [saved JSON inputs](examples/02_start_on_rhs.json).
+Fields are variables, terminals, start, and productions. Each production has
+lhs and an rhs array; [] means epsilon.
 
 ## Command line
 
-    python3.14 main.py examples/02_start_on_rhs.json --save-result final_cnf.cfg
     python3.14 main.py --demo
+    python3.14 main.py examples/02_start_on_rhs.json --save-result final_cnf.cfg
     python3.14 main.py --check-cnf final_cnf.cfg --source examples/02_start_on_rhs.json
 
-Conversions show all eight stages and final CNF checks. Exit codes: 0 for
-success, 1 for failed conversion or checks, and 2 for input or command errors.
+Conversions show all eight stages and final checks. Exit codes are 0 for success,
+1 for failed checks, and 2 for input or command errors. Use --help for all options.
 
 ## Tests
 
     python3.14 -m unittest discover -s tests -v
     python3.14 tools/check_conversion.py
 
-Desktop tests need Tkinter and a display. Language comparisons check words up to
-a fixed length and do not prove full equivalence. See [Integration and testing](INTEGRATION.md)
-for role-specific commands and test details.
-
-## Editing the browser view
-
-TypeScript handles interaction in web/src/app.ts. CSS styles are in web/styles.css.
-The built JavaScript is included, so Node.js is only needed for development:
-
-    cd web
-    npm ci
-    npm run build
-    npm run test:browser
-
-The browser tests use an installed Microsoft Edge browser. To use another Chromium
-browser, set CFG_BROWSER to the browser executable path before running the tests.
+Desktop tests need Tkinter and a display. Language comparisons cover words up to
+a fixed length; they do not prove full equivalence.
 
 ## Team
 
@@ -82,15 +68,13 @@ browser, set CFG_BROWSER to the browser executable path before running the tests
 
 ## Guides and deliverables
 
-- [Integration and testing](INTEGRATION.md), [demo guide](DEMO.md), and [input walkthrough](STUDENT1_WALKTHROUGH.md).
-- [Team report and contribution statement](docs/).
-- [Example inputs](examples/), [complete runs](sample_runs/), and [saved final grammars](examples/final_cnf/).
+- [Development and testing](docs/DEVELOPMENT.md): module contracts, checks, browser editing, and practice questions.
+- [Demo](docs/DEMO.md): a short walkthrough with three examples.
+- [Report and contributions](docs/), [saved runs](sample_runs/), and [final grammars](examples/final_cnf/).
 
-## Rebuild the submission ZIP
-
-Refresh the saved runs and rebuild the package:
+Refresh the saved output and build the submission ZIP:
 
     python3.14 tools/generate_evidence.py
-    python3.14 tools/package_handoff.py
+    python3.14 tools/package_submission.py
 
-The finished package is Option1_CFG_CNF_Submission.zip.
+The package is Option1_CFG_CNF_Submission.zip.

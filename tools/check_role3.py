@@ -34,7 +34,7 @@ def main(arguments=None):
             raise TypeError("All three names must refer to functions.")
     except (ImportError, AttributeError, TypeError, SyntaxError) as error:
         print("Role 3 checks could not start: {}".format(error), file=sys.stderr)
-        print("No role 3 checks passed. See DEVIN_HANDOFF.md.", file=sys.stderr)
+        print("No role 3 checks passed. See docs/DEVELOPMENT.md.", file=sys.stderr)
         return 2
     result = unittest.TextTestRunner(verbosity=2).run(make_suite(*functions))
     if result.wasSuccessful():

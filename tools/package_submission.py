@@ -11,15 +11,8 @@ ROOT_FILES = (
     ".gitignore",
     ".python-version",
     "main.py",
-    "gui.py",
-    "web.py",
-    "start_gui.bat",
-    "start_web.bat",
+    "start.bat",
     "README.md",
-    "INTEGRATION.md",
-    "DEVIN_HANDOFF.md",
-    "STUDENT1_WALKTHROUGH.md",
-    "DEMO.md",
 )
 FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs", "docs", "web")
 FILE_TYPES = (
@@ -63,7 +56,7 @@ def main():
             archive.write(str(path), path.relative_to(ROOT).as_posix())
     with ZipFile(str(ARCHIVE)) as archive:
         if archive.testzip() is not None:
-            raise RuntimeError("handoff ZIP failed validation")
+            raise RuntimeError("submission ZIP failed validation")
     print("Built {} ({} files)".format(ARCHIVE.name, len(files)))
 
 

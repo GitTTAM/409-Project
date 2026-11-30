@@ -4,10 +4,14 @@ Actual interpreter: C:\Users\mlawrence\AppData\Local\Python\pythoncore-3.14-64\p
 Exit status: 0
 
 test_bad_input_is_readable_and_never_claims_success (test_cli.CliTests.test_bad_input_is_readable_and_never_claims_success) ... ok
+test_browser_launcher_forwards_server_options (test_cli.CliTests.test_browser_launcher_forwards_server_options) ... ok
 test_cnf_valid_invalid_and_source_comparison_exit_codes (test_cli.CliTests.test_cnf_valid_invalid_and_source_comparison_exit_codes) ... ok
 test_conflicting_and_incomplete_arguments_rejected (test_cli.CliTests.test_conflicting_and_incomplete_arguments_rejected) ... ok
+test_desktop_launcher_calls_the_shared_app (test_cli.CliTests.test_desktop_launcher_calls_the_shared_app) ... ok
 test_help_and_module_entry_point (test_cli.CliTests.test_help_and_module_entry_point) ... ok
+test_interface_options_cannot_silently_ignore_conversion_options (test_cli.CliTests.test_interface_options_cannot_silently_ignore_conversion_options) ... ok
 test_json_stdin (test_cli.CliTests.test_json_stdin) ... ok
+test_missing_tkinter_gives_a_useful_fallback (test_cli.CliTests.test_missing_tkinter_gives_a_useful_fallback) ... ok
 test_original_cannot_be_overwritten_by_prepared_output (test_cli.CliTests.test_original_cannot_be_overwritten_by_prepared_output) ... ok
 test_result_export_cannot_overwrite_input (test_cli.CliTests.test_result_export_cannot_overwrite_input) ... ok
 test_result_export_is_valid_final_cnf (test_cli.CliTests.test_result_export_is_valid_final_cnf) ... ok
@@ -26,7 +30,6 @@ test_report_identifies_offending_rule_and_equivalence_limit (test_cnf_validator.
 test_start_epsilon_accepted_when_in_source (test_cnf_validator.CnfValidatorTests.test_start_epsilon_accepted_when_in_source) ... ok
 test_unit_rule_rejected (test_cnf_validator.CnfValidatorTests.test_unit_rule_rejected) ... ok
 test_unproductive_cycle_is_not_nullable (test_cnf_validator.CnfValidatorTests.test_unproductive_cycle_is_not_nullable) ... ok
-test_saved_examples_roundtrip_and_preserve_original_words (test_devin_examples.DevinExampleTests.test_saved_examples_roundtrip_and_preserve_original_words) ... ok
 test_250_generated_grammars_preserve_words_through_all_stages (test_final_conversion.FinalConversionTests.test_250_generated_grammars_preserve_words_through_all_stages) ... ok
 test_demo_cannot_hide_a_failed_conversion (test_final_conversion.FinalConversionTests.test_demo_cannot_hide_a_failed_conversion) ... ok
 test_every_saved_example_converts_and_preserves_words_at_every_step (test_final_conversion.FinalConversionTests.test_every_saved_example_converts_and_preserves_words_at_every_step) ... ok
@@ -190,6 +193,6 @@ test_page_css_and_compiled_typescript_are_served (test_web.BrowserHttpTests.test
 test_unknown_post_route_is_rejected (test_web.BrowserHttpTests.test_unknown_post_route_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 185 tests in 7.954s
+Ran 188 tests in 9.552s
 
 OK

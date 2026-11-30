@@ -1,4 +1,4 @@
-"""Start here: python main.py --demo-lecture. Command handling lives in cli.py."""
+"""Run the browser (--web), desktop (--gui), or command-line converter."""
 
 from cfg_toolkit.cli import main
 

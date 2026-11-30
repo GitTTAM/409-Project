@@ -7,8 +7,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from cfg_toolkit import prepare_start, read_grammar
+from cfg_toolkit.cli import main
 from cfg_toolkit.pipeline import run_pipeline
 
 
@@ -142,6 +147,8 @@ class CliTests(unittest.TestCase):
         help_result = self.run_cli()
         self.assertEqual(help_result.returncode, 0)
         self.assertIn("--save-prepared", help_result.stdout)
+        self.assertIn("--web", help_result.stdout)
+        self.assertIn("--gui", help_result.stdout)
         completed = subprocess.run(
             [sys.executable, "-m", "cfg_toolkit", "examples/07_epsilon_only.json"],
             cwd=str(ROOT),
@@ -151,6 +158,50 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertIn("S -> epsilon", completed.stdout)
+
+    def test_browser_launcher_forwards_server_options(self):
+        with patch("cfg_toolkit.web_server.main", return_value=0) as server:
+            self.assertEqual(main(["--web"]), 0)
+            server.assert_called_once_with([])
+            server.reset_mock()
+            self.assertEqual(main(["--web", "--port", "0", "--no-browser"]), 0)
+            server.assert_called_once_with(["--port", "0", "--no-browser"])
+
+    def test_desktop_launcher_calls_the_shared_app(self):
+        desktop = Mock(return_value=0)
+        with patch.dict(
+            "sys.modules", {"cfg_toolkit.gui": SimpleNamespace(main=desktop)}
+        ):
+            self.assertEqual(main(["--gui"]), 0)
+        desktop.assert_called_once_with()
+
+    def test_missing_tkinter_gives_a_useful_fallback(self):
+        errors = StringIO()
+        with patch.dict("sys.modules", {"cfg_toolkit.gui": None}), redirect_stderr(
+            errors
+        ):
+            self.assertEqual(main(["--gui"]), 2)
+        self.assertIn("Tkinter is unavailable", errors.getvalue())
+        self.assertIn("--web", errors.getvalue())
+
+    def test_interface_options_cannot_silently_ignore_conversion_options(self):
+        cases = (
+            ("--gui", "--web"),
+            ("--gui", "--demo"),
+            ("--gui", "examples/04_already_cnf.json"),
+            ("--gui", "--port", "123"),
+            ("--gui", "--no-browser"),
+            ("--web", "--format", "lecture"),
+            ("--web", "--display", "lecture"),
+            ("--web", "--save-result", "out.cfg"),
+            ("--port", "123"),
+            ("--no-browser",),
+        )
+        for arguments in cases:
+            with self.subTest(arguments=arguments):
+                completed = self.run_cli(*arguments)
+                self.assertEqual(completed.returncode, 2)
+                self.assertIn("error:", completed.stderr)
 
     def test_unicode_start_and_errors_survive_ascii_console(self):
         data = {

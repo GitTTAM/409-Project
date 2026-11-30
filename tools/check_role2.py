@@ -42,7 +42,7 @@ def main(arguments=None):
             raise TypeError("Both transformation names must refer to functions.")
     except (ImportError, AttributeError, TypeError, SyntaxError) as error:
         print("Role 2 checks could not start: {}".format(error), file=sys.stderr)
-        print("No simplification checks passed. See INTEGRATION.md.", file=sys.stderr)
+        print("No simplification checks passed. See docs/DEVELOPMENT.md.", file=sys.stderr)
         return 2
     print(
         "Checking {} with Python {}".format(options.module, sys.version.split()[0]),

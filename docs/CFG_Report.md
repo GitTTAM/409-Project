@@ -107,7 +107,7 @@ The helper computes a fixed point over terminal words within the length limit,
 so cycles do not require an arbitrary derivation-depth cutoff. Whole terminals
 such as id count as one token rather than two characters.
 
-The final Python 3.14.5 run passed 185 tests with no skips, including desktop and API tests.
+The final Python 3.14.5 run passed 188 tests with no skips, including desktop and API tests.
 The normal test suite includes 250 deterministic generated full conversions.
 Every snapshot is compared with its source through three tokens, and checks
 also enforce the expected intermediate rule conditions. Another generated set
@@ -122,8 +122,8 @@ statuses. Real Tkinter tests check all eight selectable stages, final saving,
 stale-input invalidation, and failed conversion. Twelve Edge browser checks also
 cover navigation, downloads, errors, stale responses, safe text, and mobile layout.
 Reproducible commands and raw
-results are listed in README.md, INTEGRATION.md, and sample_runs/test_results.txt.
-DEMO.md gives a short demonstration each teammate can explain.
+results are listed in README.md, docs/DEVELOPMENT.md, and sample_runs/test_results.txt.
+docs/DEMO.md gives a short demonstration each teammate can explain.
 
 ## Limitations
 

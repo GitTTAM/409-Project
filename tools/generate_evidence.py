@@ -1,14 +1,13 @@
 """Save fresh demo output and test results in sample_runs.
 
 Add another (output name, input file, expected exit status) entry to CASES
-when a new example should be included in the handoff.
+when a new example should be included in the submission.
 """
 
 from pathlib import Path
 import struct
 import subprocess
 import sys
-from prepare_devin import main as prepare_devin_examples
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +60,6 @@ def execute(arguments, expected):
 
 
 def main():
-    prepare_devin_examples()
     OUTPUT.mkdir(exist_ok=True)
     for name, filename, status in CASES:
         original = (ROOT / filename).read_text(encoding="utf-8")

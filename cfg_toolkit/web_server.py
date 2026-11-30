@@ -119,7 +119,7 @@ class BrowserHandler(BaseHTTPRequestHandler):
             origin is not None and origin not in {"http://" + host for host in hosts}
         ):
             self.send_json(
-                403, {"error": {"message": "Use the local address printed by web.py."}}
+                403, {"error": {"message": "Use the local address shown in the launch window."}}
             )
             return False
         return True

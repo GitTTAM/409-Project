@@ -84,6 +84,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "grammar", nargs="?", help="path to a JSON or classroom grammar file"
     )
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--web", action="store_true", help="open the browser interface")
+    modes.add_argument("--gui", action="store_true", help="open the desktop interface")
     modes.add_argument(
         "--demo",
         action="store_true",
@@ -101,6 +103,14 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     modes.add_argument(
         "--check-cnf", metavar="FILE", help="validate an existing grammar's CNF shape"
+    )
+    parser.add_argument(
+        "--port", type=int, help="local browser port (requires --web; default: 8765)"
+    )
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="serve without opening a browser (requires --web)",
     )
     parser.add_argument(
         "--source",
@@ -136,11 +146,20 @@ def _build_parser() -> argparse.ArgumentParser:
 def _check_arguments(parser, args) -> None:
     """Catch option combinations that argparse cannot check by itself."""
     if args.grammar and (
-        args.demo or args.demo_lecture or args.stdin or args.check_cnf
+        args.demo
+        or args.demo_lecture
+        or args.stdin
+        or args.check_cnf
+        or args.web
+        or args.gui
     ):
         parser.error(
-            "a grammar file cannot be combined with a demo, --stdin, or --check-cnf"
+            "a grammar file cannot be combined with an interface, demo, --stdin, or --check-cnf"
         )
+    if (args.port is not None or args.no_browser) and not args.web:
+        parser.error("--port and --no-browser require --web")
+    if (args.web or args.gui) and (args.format != "auto" or args.display != "auto"):
+        parser.error("--format and --display apply to command-line grammar conversion")
     if args.source and not args.check_cnf:
         parser.error("--source requires --check-cnf")
     saving = args.save_prepared or args.save_result
@@ -241,12 +260,37 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     _check_arguments(parser, args)
     if not (
-        args.grammar or args.demo or args.demo_lecture or args.stdin or args.check_cnf
+        args.grammar
+        or args.demo
+        or args.demo_lecture
+        or args.stdin
+        or args.check_cnf
+        or args.web
+        or args.gui
     ):
         parser.print_help()
         return 0
 
     try:
+        if args.web:
+            from .web_server import main as open_browser
+
+            options = []
+            if args.port is not None:
+                options.extend(("--port", str(args.port)))
+            if args.no_browser:
+                options.append("--no-browser")
+            return open_browser(options)
+        if args.gui:
+            try:
+                from .gui import main as open_desktop
+            except ImportError:
+                print(
+                    "Tkinter is unavailable. Use --web for the browser view.",
+                    file=sys.stderr,
+                )
+                return 2
+            return open_desktop()
         if args.check_cnf:
             return _run_cnf_check(args)
         if args.demo or args.demo_lecture:

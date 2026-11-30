@@ -13,7 +13,7 @@ Matt leads final integration and testing.
 
 Main files: cfg_toolkit/model.py, grammar_io.py, lecture.py, document_io.py,
 start_symbol.py, pipeline.py, cnf_validator.py, cli.py, gui.py, gui_support.py,
-learning.py, web_server.py, web.py, web/; tests/, tools/, README.md, INTEGRATION.md, DEMO.md, docs/.
+learning.py, web_server.py; main.py, web/, tests/, tools/, README.md, and docs/.
 
 ## Steven Yang - Role 2; testing support for Role 4
 
