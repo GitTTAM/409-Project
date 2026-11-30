@@ -66,8 +66,12 @@ def main():
     for name, filename, status in CASES:
         original = (ROOT / filename).read_text(encoding="utf-8")
         label = "JSON" if filename.endswith(".json") else "LECTURE NOTATION"
+        arguments = ["main.py", filename]
+        if name in ("01_nullable_blocks", "02_start_on_rhs", "03_multichar_unit"):
+            (ROOT / "examples/final_cnf").mkdir(exist_ok=True)
+            arguments += ["--save-result", "examples/final_cnf/" + name + ".cfg"]
         output = "INPUT {}: {}\n{}\nPROGRAM OUTPUT\n{}".format(
-            label, filename, original, execute(["main.py", filename], status)
+            label, filename, original, execute(arguments, status)
         )
         (OUTPUT / (name + ".txt")).write_text(output, encoding="utf-8")
         print("Saved sample_runs/{}.txt".format(name), flush=True)
@@ -93,7 +97,8 @@ def main():
         ("role2_cases", ["tools/check_role2.py", "--list-cases"], 0),
         ("role2_results", ["tools/check_role2.py"], 0),
         ("role3_cases", ["tools/check_role3.py", "--list-cases"], 0),
-        ("role3_pending", ["tools/check_role3.py"], 2),
+        ("role3_results", ["tools/check_role3.py"], 0),
+        ("conversion_checks", ["tools/check_conversion.py"], 0),
     ):
         (OUTPUT / (name + ".txt")).write_text(
             execute(arguments, status), encoding="utf-8"

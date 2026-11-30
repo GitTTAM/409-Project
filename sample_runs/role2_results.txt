@@ -60,8 +60,8 @@ runTest (tests.role2_contract.Role2Check.runTest)
 Three nullable occurrences and whole token names / pipeline ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 0.004s
+Ran 27 tests in 0.002s
 
 OK
-Role 2 cases passed. Devin's stages and full CNF conversion remain pending.
+Role 2 stage checks passed. Run check_conversion.py for the complete conversion checks.
 Words were compared through four tokens; this is not a proof of equivalence.

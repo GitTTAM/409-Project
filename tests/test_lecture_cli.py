@@ -76,14 +76,13 @@ class LectureCliTests(unittest.TestCase):
             self.assertIn("CNF checks: PASS", result.stdout)
             self.assertIn("Source epsilon membership checked: True", result.stdout)
 
-    def test_six_lecture_demo_runs_are_explicit_about_conversion_pending(self):
+    def test_six_lecture_demo_runs_complete_conversion(self):
         result = self.run_cli("--demo-lecture")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("DEMO 6 OF 6", result.stdout)
-        self.assertEqual(
-            result.stdout.count("Matt Lawrence (grammar input): COMPLETE"), 6
-        )
-        self.assertEqual(result.stdout.count("not a final CNF result"), 6)
+        self.assertEqual(result.stdout.count("Conversion status: COMPLETE"), 6)
+        self.assertEqual(result.stdout.count("CNF checks: PASS"), 6)
+        self.assertNotIn("Pending:", result.stdout)
 
     def test_ambiguity_is_readable_error_without_success_output(self):
         text = "V={S,A,B,C,AB}\nSigma={a}\nStart=S\nS -> ABCa"

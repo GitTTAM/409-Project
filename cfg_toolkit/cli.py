@@ -50,29 +50,35 @@ def _choose_display(requested: str, input_format: str) -> str:
     return "tokens"
 
 
-def render_setup(grammar, display: str = "tokens") -> str:
-    """Show every available step and list the stages still missing."""
-    result = run_pipeline(grammar)
+def render_result(result, display: str = "tokens") -> str:
+    """Show the actual snapshots and final check from one conversion."""
     formatter = _formatter(display)
     parts = []
     for snapshot in result.snapshots:
         parts.append(formatter(snapshot.grammar, snapshot.title))
         if snapshot.explanation:
             parts.append(snapshot.explanation)
-    parts.append("Matt Lawrence (grammar input): COMPLETE for this input.")
-    parts.append("Steven Yang (epsilon and unit removal): COMPLETE for this input.")
-    parts.append(
-        "Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result."
-    )
-    labels = dict(STAGES)
-    parts.extend("  Pending: " + labels[stage] for stage in result.pending)
+    if result.pending:
+        parts.append("Conversion status: INCOMPLETE.")
+        labels = dict(STAGES)
+        parts.extend("  Pending: " + labels[stage] for stage in result.pending)
+    else:
+        parts.append(format_cnf_report(result.cnf_report))
+        parts.append(
+            "Conversion status: " + ("COMPLETE." if result.is_complete else "FAILED.")
+        )
     return "\n\n".join(parts)
+
+
+def render_setup(grammar, display: str = "tokens") -> str:
+    """Convert and display a grammar; kept for callers using the original API."""
+    return render_result(run_pipeline(grammar), display)
 
 
 def _build_parser() -> argparse.ArgumentParser:
     """Keep command options in one place so new ones are easy to find."""
     parser = argparse.ArgumentParser(
-        description="Option 1: read a grammar, prepare its start, and remove epsilon and unit rules."
+        description="Option 1: convert a context-free grammar to Chomsky Normal Form."
     )
     parser.add_argument(
         "grammar", nargs="?", help="path to a JSON or classroom grammar file"
@@ -81,12 +87,12 @@ def _build_parser() -> argparse.ArgumentParser:
     modes.add_argument(
         "--demo",
         action="store_true",
-        help="show three demonstration runs for Matt Lawrence's part",
+        help="show three complete CFG-to-CNF conversions",
     )
     modes.add_argument(
         "--demo-lecture",
         action="store_true",
-        help="show all six professor-based grammar fixtures",
+        help="convert six classroom examples",
     )
     modes.add_argument(
         "--stdin",
@@ -110,7 +116,7 @@ def _build_parser() -> argparse.ArgumentParser:
     saves.add_argument(
         "--save-result",
         metavar="FILE",
-        help="save the latest completed step as input for Devin's work",
+        help="save the final grammar after it passes CNF validation",
     )
     parser.add_argument(
         "--format",
@@ -174,13 +180,16 @@ def _run_demos(args) -> int:
         input_format = "lecture"
 
     display = _choose_display(args.display, input_format)
+    success = True
     for index, filename in enumerate(filenames, 1):
         path = directory / filename
         relative = path.relative_to(ROOT).as_posix()
         print("DEMO {} OF {} | {}".format(index, len(filenames), relative))
-        print(render_setup(read_document(path), display))
+        result = run_pipeline(read_document(path))
+        print(render_result(result, display))
+        success = success and result.is_complete
         print("\n" + "=" * 76 + "\n")
-    return 0
+    return 0 if success else 1
 
 
 def _run_input(args) -> int:
@@ -205,15 +214,18 @@ def _run_input(args) -> int:
                 "output must not overwrite the input grammar; choose another file"
             )
 
-    print(render_setup(grammar, display))
+    result = run_pipeline(grammar)
+    print(render_result(result, display))
+    if not result.is_complete:
+        return 1
     if args.save_prepared:
         prepared = run_pipeline(grammar, {}).snapshots[-1].grammar
         write_document(prepared, args.save_prepared)
         print("\nSaved start-prepared grammar to {}".format(args.save_prepared))
     if args.save_result:
-        current = run_pipeline(grammar).snapshots[-1].grammar
+        current = result.snapshots[-1].grammar
         write_document(current, args.save_result)
-        print("\nSaved grammar after unit removal to {}".format(args.save_result))
+        print("\nSaved final CNF grammar to {}".format(args.save_result))
     return 0
 
 

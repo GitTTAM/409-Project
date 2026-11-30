@@ -15,10 +15,10 @@ owns CNF transformation (role 3). Steven and Devin also help with testing.
    and validates the current editor input; step 2 shows the stored tuples.
 3. Click **Next** for the validation explanation, then **Next** for actual
    start preparation. Use **Show Python function** to open the code for a step.
-4. Close Help. The right view now includes Steven's steps: `S_0` keeps epsilon,
-   and the temporary `S_0 -> S` unit rule has been replaced.
+4. Close Help. The right view shows final CNF. Use **View step** to inspect
+   Steven's steps: `S_0` keeps epsilon and its temporary unit rule disappears.
 5. Reopen **Help > Walkthrough** and use **Back** to reach step 2. Explain the empty tuple.
-6. Use **Save result** to save `for_devin.cfg`.
+6. Use **Save result** to save `final_cnf.cfg`.
 7. Load **No new start needed** and predict the difference.
 8. Load **Ambiguous input (fix me)** and click **Run**. Read the highlighted line
    and correction tip. Replace `S -> ABCa` with `S -> A B C a`, then click **Run**.

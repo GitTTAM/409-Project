@@ -13,7 +13,7 @@ INPUT JSON: examples/03_multichar_unit.json
 }
 
 PROGRAM OUTPUT
-Command: python3.14 main.py examples/03_multichar_unit.json
+Command: python3.14 main.py examples/03_multichar_unit.json --save-result examples/final_cnf/03_multichar_unit.cfg
 Python: 3.14.5 (64-bit)
 Actual interpreter: C:\Users\mlawrence\AppData\Local\Python\pythoncore-3.14-64\python.exe
 Exit status: 0
@@ -76,14 +76,71 @@ R (5 distinct rules):
   Term -> "id"
 Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Matt Lawrence (grammar input): COMPLETE for this input.
+5. Devin Finn: remove useless symbols
+-------------------------------------
+G = (V, Sigma, R, S)
+V = {Expr, Tail, Term}
+Sigma = {"+", "id"}
+S = Expr
+R (5 distinct rules):
+  Expr -> Term Tail
+  Expr -> "id"
+  Tail -> "+" Term
+  Tail -> "+" Term Tail
+  Term -> "id"
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Steven Yang (epsilon and unit removal): COMPLETE for this input.
+6. Devin Finn: replace terminals in long RHSs
+---------------------------------------------
+G = (V, Sigma, R, S)
+V = {Expr, T_1, Tail, Term}
+Sigma = {"+", "id"}
+S = Expr
+R (6 distinct rules):
+  Expr -> Term Tail
+  Expr -> "id"
+  T_1 -> "+"
+  Tail -> T_1 Term
+  Tail -> T_1 Term Tail
+  Term -> "id"
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result.
+7. Devin Finn: split long RHSs into binary rules
+------------------------------------------------
+G = (V, Sigma, R, S)
+V = {Expr, T_1, Tail, Term, X_1}
+Sigma = {"+", "id"}
+S = Expr
+R (7 distinct rules):
+  Expr -> Term Tail
+  Expr -> "id"
+  T_1 -> "+"
+  Tail -> T_1 Term
+  Tail -> T_1 X_1
+  Term -> "id"
+  X_1 -> Term Tail
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-  Pending: Devin Finn: remove useless symbols
+8. Final CNF candidate
+----------------------
+G = (V, Sigma, R, S)
+V = {Expr, T_1, Tail, Term, X_1}
+Sigma = {"+", "id"}
+S = Expr
+R (7 distinct rules):
+  Expr -> Term Tail
+  Expr -> "id"
+  T_1 -> "+"
+  Tail -> T_1 Term
+  Tail -> T_1 X_1
+  Term -> "id"
+  X_1 -> Term Tail
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-  Pending: Devin Finn: replace terminals in long RHSs
+CNF checks: PASS
+Source epsilon membership checked: False.
+Rule shapes and epsilon checks do not prove full language equivalence.
 
-  Pending: Devin Finn: split long RHSs into binary rules
+Conversion status: COMPLETE.
+
+Saved final CNF grammar to examples/final_cnf/03_multichar_unit.cfg

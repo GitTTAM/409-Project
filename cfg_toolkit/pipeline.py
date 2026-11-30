@@ -2,9 +2,10 @@
 
 Matt Lawrence integrates Steven Yang's and Devin Finn's functions through STAGES.
 Matt leads validation and testing, with testing help from Steven and Devin.
-Each function takes a Grammar and returns a new Grammar. Until those functions
-are ready, the pipeline stops at the first missing step and lists what is left.
+Each function takes a Grammar and returns a Grammar. Explicit partial mappings
+are useful for testing; normal runs use all five team transformations.
 """
+
 from dataclasses import dataclass
 from typing import Callable, Mapping, Optional, Tuple
 
@@ -37,9 +38,10 @@ def team_transforms():
         "binarize": binarize,
     }
 
+
 @dataclass(frozen=True)
 class Snapshot:
-    """One saved step, ready for the CLI or a future interface to display."""
+    """One saved step for the CLI and GUI to display."""
 
     stage: str
     title: str
@@ -70,7 +72,7 @@ def run_pipeline(
 ) -> PipelineResult:
     """Run registered functions in assignment order.
 
-    With no mapping, run the available team functions. An explicit mapping
+    With no mapping, run all team functions. An explicit mapping
     selects exactly those stages; {} runs only input and start preparation.
     Keep the prepared start name and do not add terminals.
     """
@@ -114,7 +116,5 @@ def run_pipeline(
         snapshots.append(Snapshot(stage, "{}. {}".format(index + 3, title), current))
     # Even if all functions ran, the result still has to pass the CNF validator.
     report = validate_cnf(current, source=grammar)
-    snapshots.append(
-        Snapshot("final", "8. Final grammar (validate before accepting)", current)
-    )
+    snapshots.append(Snapshot("final", "8. Final CNF candidate", current))
     return PipelineResult(tuple(snapshots), (), report)

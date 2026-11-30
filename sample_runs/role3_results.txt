@@ -1,0 +1,68 @@
+Command: python3.14 tools/check_role3.py
+Python: 3.14.5 (64-bit)
+Actual interpreter: C:\Users\mlawrence\AppData\Local\Python\pythoncore-3.14-64\python.exe
+Exit status: 0
+
+runTest (tests.role3_contract.Role3Check.runTest)
+Unreachable and unproductive symbols / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Unreachable and unproductive symbols / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Unreachable and unproductive symbols / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Unreachable and unproductive symbols / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Long right side / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Long right side / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Long right side / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Long right side / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Mixed terminals and whole names / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Mixed terminals and whole names / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Mixed terminals and whole names / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Mixed terminals and whole names / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Existing helper names must survive / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Existing helper names must survive / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Existing helper names must survive / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Existing helper names must survive / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Prepared start keeps epsilon / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Prepared start keeps epsilon / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Prepared start keeps epsilon / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Prepared start keeps epsilon / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Empty language / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Empty language / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Empty language / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Empty language / pipeline ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Epsilon only / remove_useless ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Epsilon only / replace_terminals ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Epsilon only / binarize ... ok
+runTest (tests.role3_contract.Role3Check.runTest)
+Epsilon only / pipeline ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.003s
+
+OK
+Role 3 stage and pipeline checks passed for these fixtures.
+Words were checked through four tokens; this is not a full equivalence proof.

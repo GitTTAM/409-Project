@@ -1,4 +1,4 @@
-"""Verify Devin's fixtures and failure checks. His real functions stay pending."""
+"""Verify Devin's fixtures and failure checks, including deliberately broken callbacks."""
 
 from contextlib import redirect_stderr
 import io

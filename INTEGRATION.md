@@ -1,44 +1,37 @@
-# Connecting the team's code
+# How the parts fit
 
-The app now runs Matt's input/start setup and Steven's two simplification steps.
-Devin's CNF transformations are next. Use Python 3.14, 64-bit, for everyone.
+All five transformations are connected. Use Python 3.14, 64-bit.
+The CLI and GUI both call `run_pipeline()`; neither has its own conversion algorithm.
 
-## Team
+## Conversion order
 
-| Member | Work |
-| --- | --- |
-| Matt Lawrence | Roles 1 and 4: input, representation, start setup, integration, CNF validation, testing lead, docs, demo |
-| Steven Yang | Role 2: epsilon and unit removal; testing support |
-| Devin Finn | Role 3: useless symbols, terminal replacement, binary rules; testing support |
-
-## Current flow
-
-```text
-Read -> Prepare start -> Remove epsilon -> Remove units -> Devin's steps -> CNF check
-```
-
-| Pipeline key | Function or owner | Status |
+| Stage | Function | Owner |
 | --- | --- | --- |
-| `original` | `loads_lecture()` or `read_document()` | Ready |
-| `prepare_start` | `prepare_start()` | Ready |
-| `remove_epsilon` | Steven's `eliminate_ε_prods()` | Connected |
-| `remove_units` | `eliminate_unit_prods()` | Connected and checked |
-| `remove_useless` | Devin Finn | Pending |
-| `replace_terminals` | Devin Finn | Pending |
-| `binarize` | Devin Finn | Pending |
-| `final` | `validate_cnf()` | Runs after every transformation is connected |
+| 1. Original | `loads_lecture()` / `read_document()` | Matt Lawrence |
+| 2. Start setup | `prepare_start()` | Matt Lawrence |
+| 3. Epsilon removal | `eliminate_?_prods()` | Steven Yang |
+| 4. Unit removal | `eliminate_unit_prods()` | Steven Yang; integration fixes by Matt |
+| 5. Useless symbols | `remove_useless()` | Devin Finn |
+| 6. Terminals in long rules | `replace_terminals()` | Devin Finn |
+| 7. Binary rules | `binarize()` | Devin Finn |
+| 8. Final checks | `validate_cnf()` | Matt Lawrence |
 
-Devin's exact interface, examples, and test commands are in
-[DEVIN_HANDOFF.md](DEVIN_HANDOFF.md).
+`pipeline.py` saves a `Snapshot` at each stage. The CLI prints all eight.
+The GUI starts on the final grammar; **View step** selects earlier snapshots.
+The source grammar stays unchanged. **Save result** always saves the final,
+validated grammar, even while an earlier step is selected.
 
-## One shared model
+## One grammar model
 
 ```python
-from cfg_toolkit import Grammar, Production, loads_lecture, read_document
+from cfg_toolkit import Grammar, Production, loads_lecture
+from cfg_toolkit.pipeline import run_pipeline
 
-grammar = loads_lecture("S -> A A\nA -> a | epsilon")
-rule = Production("S", ("A", "A"))
-empty_rule = Production("S", ())
+original = loads_lecture("S -> A A\nA -> a | epsilon")
+result = run_pipeline(original)
+for step in result.snapshots:
+    print(step.stage, step.grammar)
+assert result.is_complete
 ```
 
 | Field | Meaning |
@@ -46,112 +39,93 @@ empty_rule = Production("S", ())
 | `grammar.variables` | Frozen set of whole variable names |
 | `grammar.terminals` | Frozen set of whole terminal names |
 | `grammar.productions` | Frozen set of hashable `Production` objects |
-| `grammar.start` | Current start name |
-| `rule.lhs` | One variable name |
-| `rule.rhs` | Tuple of whole symbol names; `()` is epsilon |
+| `grammar.start` | Start variable name |
+| `rule.lhs` | One variable |
+| `rule.rhs` | Tuple of whole names; `()` means epsilon |
 
-`("A", "B")` has two symbols. `("AB",)` has one. `id` can be one terminal.
-Literal parentheses stay terminals. Alternatives become separate productions.
-The classroom and JSON readers both produce this model; the GUI uses classroom
-notation only. Transformation functions never need to parse files themselves.
+`("A", "B")` has two symbols. `("AB",)` has one. The constructor checks declarations,
+start membership, disjoint symbol sets, and rule references. Empty languages are
+allowed. Both input readers return this model, so transforms do not parse text.
 
-Grammars stay unchanged between steps. Make updated collections and return
-`Grammar(variables, terminals, productions, start)`. Its constructor validates
-symbols and rule references. Returning the same object is fine when nothing changes.
+Make new collections and return `Grammar(variables, terminals, rules, start)`.
+Keep the prepared start name and do not introduce terminals. Helpers must avoid
+existing variable and terminal names. Returning the same grammar is fine when
+nothing needs changing.
 
-## The pipeline
+## Pipeline result
 
-```python
-from cfg_toolkit import read_document
-from cfg_toolkit.pipeline import run_pipeline
+- `snapshots`: the grammars after the steps that ran.
+- `pending`: any missing steps; empty in normal runs.
+- `cnf_report`: final validation, or `None` if steps are missing.
+- `is_complete`: all steps ran and final CNF checks passed.
 
-original = read_document("examples/lecture/03_matching.cfg")
-result = run_pipeline(original)
-for step in result.snapshots:
-    print(step.stage, step.grammar)
-print(result.pending)
-```
+`team_transforms()` registers all five real functions. For focused tests, an
+explicit mapping replaces that registration. `{}` runs only input/start setup.
+The pipeline stops at the first missing stage; it never substitutes a no-op.
+Bad return types, changed starts, or added terminals raise an error.
 
-With no mapping, `run_pipeline()` uses `team_transforms()` from `pipeline.py`.
-That mapping currently connects Steven's real functions. It stops before Devin's
-first missing function. It does not fill in missing steps with no-op functions.
+For `S -> aSb | epsilon`, start setup adds `S_0 -> S`. Epsilon removal keeps the
+empty word at `S_0`, then unit removal copies S's non-unit rules to `S_0`.
+Devin's steps replace terminals inside longer rules and split long right sides.
+Helper names `T_1`, `X_1`, etc. skip occupied names. Useless removal checks
+productivity first, then reachability in the remaining grammar.
 
-For an isolated check, pass an explicit dictionary. It replaces the default
-mapping completely. `run_pipeline(original, {})` runs just input and start setup.
-Each transformation must return a `Grammar`, preserve the prepared start, and
-avoid adding terminals. Final structural validation runs only after all five
-transformation functions have run.
+## Part 4 checklist
 
-The result contains:
+| Rubric item | Implementation and evidence |
+| --- | --- |
+| System integration (25) | All five real functions registered; eight snapshots; CLI/GUI use the same result. `tests/test_pipeline.py`, `tests/test_final_conversion.py` |
+| CNF validator (25) | Checks binary variables, singleton terminals, start-only epsilon, start absent from RHS, and source epsilon membership. Positive/negative cases in `tests/test_cnf_validator.py` |
+| Test cases (20) | 27 Role 2 checks, 28 Role 3 checks, 250 generated full conversions, cycles, repeated nullable symbols, whole names, name collisions, empty/epsilon-only languages, CLI and desktop tests |
+| Correctness verification (15) | Every fixture snapshot compared through six tokens; generated snapshots through three; stage conditions and known-language checks. `sample_runs/conversion_checks.txt` |
+| Documentation/demo (15) | README, this guide, `DEMO.md`, report, contribution statement, complete sample runs and screenshots |
 
-- `snapshots`: original, start setup, and every transformation that actually ran.
-- `pending`: remaining stage keys.
-- `cnf_report`: final checks, or `None` while stages are missing.
-- `is_complete`: every stage ran and final CNF checks passed.
+This maps evidence to the rubric; it does not predict an instructor's score.
 
-Passing structural checks still needs language tests. It does not establish
-full equivalence by itself.
+Final verification: November 30, 2026, Python 3.14.5 (64-bit), 172 tests passed
+with no skips, including real desktop tests. The separate role runners passed
+27 and 28 checks, and all three known-language conversion checks passed.
 
-## Epsilon and the prepared start
-
-For `S -> aSb | epsilon`, start setup adds `S_0 -> S`.
-Steven's epsilon removal moves the empty word to `S_0`. Unit removal then copies
-S's non-unit rules to `S_0`, removing that temporary `S_0 -> S` rule.
-The original grammar and the start-setup snapshot remain available for comparison.
-
-`nullable_variables()` and `derives_epsilon()` are shared helpers exported from
-`cfg_toolkit`. `tests/support.py` compares generated terminal words through a
-chosen maximum length, including cycles and epsilon.
-
-## What changed in the integration review
-
-Steven's new module is `cfg_toolkit/simplify_grammar.py`; it uses the shared model.
-His epsilon algorithm and added epsilon-cycle case are retained. The review also:
-
-- Restored unit and pipeline cases that had been temporarily disabled.
-- Fixed unit removal to follow complete chains and cycles. The draft compared
-  the tuple right side with a string left side, preventing rule copying.
-- Corrected the cycle fixture to keep `B -> a`, which follows from `B -> A -> a`.
-- Removed debugging prints from the checks.
-- Connected both functions to the default CLI and GUI run.
-
-These are integration fixes and verification work, separate from the team's role assignments.
-
-## Checks and evidence
+## Run the checks
 
 ```powershell
 python3.14 -m unittest discover -s tests -v
 python3.14 tools/check_role2.py
-python3.14 tools/check_role3.py --list-cases
 python3.14 tools/check_role3.py
+python3.14 tools/check_conversion.py
 ```
 
-Steven's real functions run against nine grammars, with epsilon, unit, and
-pipeline checks for each: 27 checks. The normal suite also checks 250 fixed
-generated grammars for stage conditions and word preservation through three tokens.
+Role runners use actual functions, expected intermediate grammars, and language
+comparisons. Separate tests make sure `None` stubs and incorrect no-op functions
+fail. `tests/support.py` computes all terminal words within the chosen token limit
+until a fixed point; it does not stop at an arbitrary derivation depth.
 
-Devin's runner has seven grammars and 28 checks. Until his module is added,
-its nonzero exit status reports pending work. The normal suite checks the handoff
-tests using known fixture answers and broken callbacks; that is not a passing
-run of Devin's implementation.
+`check_conversion.py` compares three complete runs with known languages through
+six tokens: `a* b*`, matching counts of a/b, and `id (+ id)*`.
+`nullable_variables()` and `derives_epsilon()` also work with indirect rules/cycles.
 
-The GUI keeps **Run**, **Save input**, **Clear**, **Save result**, and **Help**.
-Its left view shows the original; the right shows the result after Steven's steps.
-**Help > Walkthrough** still explains Matt's input and start setup using real snapshots.
-`--save-prepared` in the CLI keeps its original start-only meaning;
-`--save-result` exports the current grammar for Devin.
+Final validation permits `A -> B C`, `A -> a`, and start epsilon only when the
+source includes epsilon. It does not establish equivalence for every word.
+A wrong grammar can still have valid CNF shapes; language tests are separate.
 
-Refresh deliverable evidence and the ZIP with:
+## Files to extend
 
-```powershell
-python3.14 tools/generate_evidence.py
-python3.14 tools/package_handoff.py
-```
+- New input: add a fixture under `examples/` and expected behavior in `tests/`.
+- Conversion changes: edit the owning module and run its role runner plus the full suite.
+- Saved evidence: `python3.14 tools/generate_evidence.py` refreshes runs and test logs.
+- PDFs: `python3.14 tools/build_documents.py`; editable sources live in `docs/`.
+- ZIP: `python3.14 tools/package_handoff.py` includes source, docs, tests, and outputs.
 
-## Matt's remaining role 4 work
+`examples/for_devin/` and `tools/prepare_devin.py` remain useful for testing just
+the last three stages. They export the named `remove_units` snapshot, not final CNF.
+See [DEVIN_HANDOFF.md](DEVIN_HANDOFF.md) for that focused interface.
 
-After Devin's functions pass and are registered, run full conversion tests,
-update pending-status wording, verify every intermediate step, and save at least
-three complete conversion runs. Finish the report, contribution statement, and
-demo with Steven's and Devin's testing help. Current saved runs stop after unit
-removal; they are not presented as finished CNF conversions.
+## Branch review
+
+Devin's `d05b49f` commit adds the three transformations and connects them to the
+pipeline. It extends main's `7bb7263` integration of Steven's simplification.
+`grammar-simplification` contains an older, separate draft with parser and
+simplification stubs. Steven's later work in main uses the shared model and
+supersedes that draft; merging it would add a second model and unused stubs.
+Main and `matt-grammar-input` were at the same
+commit before this final integration. Existing teammate commits are retained.

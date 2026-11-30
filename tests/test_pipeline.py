@@ -1,4 +1,4 @@
-"""Check the handoff between stages while teammates' conversions are pending."""
+"""Check stage order, saved grammars, and rejection of broken integrations."""
 
 from pathlib import Path
 import unittest

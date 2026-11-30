@@ -61,11 +61,13 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("disabled", self.app.save_button.state())
         self.assertIn("S -> aSb", self.contents(self.app.editor))
 
-    def test_run_shows_original_and_actual_simplified_grammar(self):
+    def test_run_shows_original_and_valid_final_cnf(self):
         self.app.run_button.invoke()
         self.assertEqual(self.app.grammar.start, "S")
         self.assertEqual(self.app.preparation.grammar.start, "S_0")
-        self.assertEqual(self.app.pipeline_result.snapshots[-1].stage, "remove_units")
+        self.assertEqual(self.app.pipeline_result.snapshots[-1].stage, "final")
+        self.assertTrue(self.app.pipeline_result.is_complete)
+        self.assertIn("CNF checks: PASS", self.contents(self.app.feedback))
         self.assertNotIn("S_0 -> S", self.contents(self.app.result_view))
         self.assertEqual(
             read_document_text(self.contents(self.app.result_view)),
@@ -158,7 +160,8 @@ class DesktopTests(unittest.TestCase):
         self.app.run_input()
         self.assertFalse(self.app.preparation.added)
         self.assertFalse(self.app.result_view.tag_ranges("added"))
-        self.assertIn("No new start", self.app.status.get())
+        self.assertIn("No new start", self.contents(self.app.feedback))
+        self.assertIn("CNF checks passed", self.app.status.get())
 
     def test_repeat_prepare_does_not_add_another_wrapper(self):
         self.app.run_input()
@@ -195,7 +198,7 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(self.app.loaded_path, path.resolve())
             self.assertFalse(self.app.dirty)
 
-    def test_save_result_roundtrips_after_both_steven_steps(self):
+    def test_save_result_roundtrips_final_cnf(self):
         self.app.run_input()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "prepared.cfg"
@@ -204,6 +207,53 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(
                 read_document(path), self.app.pipeline_result.snapshots[-1].grammar
             )
+
+    def test_all_eight_stages_can_be_viewed_and_save_always_uses_final(self):
+        self.app.run_input()
+        self.assertEqual(len(self.app.result_step["values"]), 8)
+        for index, snapshot in enumerate(self.app.pipeline_result.snapshots):
+            self.app.result_step.current(index)
+            self.app.result_step.event_generate("<<ComboboxSelected>>")
+            self.window.update()
+            self.assertEqual(
+                read_document_text(self.contents(self.app.result_view)),
+                snapshot.grammar,
+            )
+        self.app.result_step.current(1)
+        self.app._render_results()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "final.cfg"
+            self.save_dialog.return_value = str(path)
+            self.app.save_result()
+            self.assertEqual(
+                read_document(path), self.app.pipeline_result.snapshots[-1].grammar
+            )
+            self.assertNotEqual(read_document(path), self.app.preparation.grammar)
+
+    def test_failed_final_validation_disables_save_and_shows_why(self):
+        from cfg_toolkit.pipeline import STAGES, run_pipeline
+
+        self.app.validate_input()
+        broken = run_pipeline(
+            self.app.grammar, {stage: lambda g: g for stage, _ in STAGES}
+        )
+        with patch("cfg_toolkit.gui.run_pipeline", return_value=broken):
+            self.assertFalse(self.app.run_input())
+        self.assertIn("CNF checks: FAIL", self.contents(self.app.feedback))
+        self.assertIn("disabled", self.app.save_button.state())
+        self.app.save_result()
+        self.save_dialog.assert_not_called()
+
+    def test_invalid_transform_clears_previous_success(self):
+        self.app.run_input()
+        with patch(
+            "cfg_toolkit.gui.run_pipeline", side_effect=TypeError("bad return type")
+        ):
+            self.assertFalse(self.app.run_input())
+        self.assertIsNone(self.app.pipeline_result)
+        self.assertIn("bad return type", self.contents(self.app.feedback))
+        self.assertIn("disabled", self.app.save_button.state())
+        self.assertIn("disabled", self.app.result_step.state())
 
     def test_saves_reject_non_cfg_names_without_writing(self):
         self.app.run_input()

@@ -10,7 +10,7 @@ INPUT JSON: examples/02_start_on_rhs.json
 }
 
 PROGRAM OUTPUT
-Command: python3.14 main.py examples/02_start_on_rhs.json
+Command: python3.14 main.py examples/02_start_on_rhs.json --save-result examples/final_cnf/02_start_on_rhs.cfg
 Python: 3.14.5 (64-bit)
 Actual interpreter: C:\Users\mlawrence\AppData\Local\Python\pythoncore-3.14-64\python.exe
 Exit status: 0
@@ -67,14 +67,76 @@ R (5 distinct rules):
   S -> "a" "b"
 Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Matt Lawrence (grammar input): COMPLETE for this input.
+5. Devin Finn: remove useless symbols
+-------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0}
+Sigma = {"a", "b"}
+S = S_0
+R (5 distinct rules):
+  S_0 -> epsilon
+  S_0 -> "a" S "b"
+  S_0 -> "a" "b"
+  S -> "a" S "b"
+  S -> "a" "b"
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Steven Yang (epsilon and unit removal): COMPLETE for this input.
+6. Devin Finn: replace terminals in long RHSs
+---------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2}
+Sigma = {"a", "b"}
+S = S_0
+R (7 distinct rules):
+  S_0 -> epsilon
+  S_0 -> T_1 S T_2
+  S_0 -> T_1 T_2
+  S -> T_1 S T_2
+  S -> T_1 T_2
+  T_1 -> "a"
+  T_2 -> "b"
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result.
+7. Devin Finn: split long RHSs into binary rules
+------------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2, X_1, X_2}
+Sigma = {"a", "b"}
+S = S_0
+R (9 distinct rules):
+  S_0 -> epsilon
+  S_0 -> T_1 T_2
+  S_0 -> T_1 X_2
+  S -> T_1 T_2
+  S -> T_1 X_1
+  T_1 -> "a"
+  T_2 -> "b"
+  X_1 -> S T_2
+  X_2 -> S T_2
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-  Pending: Devin Finn: remove useless symbols
+8. Final CNF candidate
+----------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2, X_1, X_2}
+Sigma = {"a", "b"}
+S = S_0
+R (9 distinct rules):
+  S_0 -> epsilon
+  S_0 -> T_1 T_2
+  S_0 -> T_1 X_2
+  S -> T_1 T_2
+  S -> T_1 X_1
+  T_1 -> "a"
+  T_2 -> "b"
+  X_1 -> S T_2
+  X_2 -> S T_2
+Notation: epsilon is the empty RHS []; quoted names are terminals (or escaped variable names).
 
-  Pending: Devin Finn: replace terminals in long RHSs
+CNF checks: PASS
+Source epsilon membership checked: True.
+Rule shapes and epsilon checks do not prove full language equivalence.
 
-  Pending: Devin Finn: split long RHSs into binary rules
+Conversion status: COMPLETE.
+
+Saved final CNF grammar to examples/final_cnf/02_start_on_rhs.cfg

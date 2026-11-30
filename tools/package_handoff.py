@@ -1,12 +1,13 @@
-"""Build the handoff ZIP from the current code, docs, examples, and saved runs."""
+"""Build the submission ZIP from code, docs, examples, and saved runs."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = ROOT / "Option1_Student1_Foundation.zip"
+ARCHIVE = ROOT / "Option1_CFG_CNF_Submission.zip"
 ROOT_FILES = (
+    ".gitattributes",
     ".gitignore",
     ".python-version",
     "main.py",
@@ -16,9 +17,10 @@ ROOT_FILES = (
     "INTEGRATION.md",
     "DEVIN_HANDOFF.md",
     "STUDENT1_WALKTHROUGH.md",
+    "DEMO.md",
 )
-FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs")
-FILE_TYPES = (".py", ".json", ".txt", ".cfg", ".grammar", ".png")
+FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs", "docs")
+FILE_TYPES = (".py", ".json", ".txt", ".cfg", ".grammar", ".png", ".md", ".pdf")
 
 
 def collect_files():
@@ -32,7 +34,7 @@ def collect_files():
                 files.append(path)
     for path in files:
         if not path.is_file():
-            raise RuntimeError("Missing handoff file: {}".format(path))
+            raise RuntimeError("Missing submission file: {}".format(path))
     return sorted(files)
 
 

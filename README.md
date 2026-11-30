@@ -1,38 +1,29 @@
-﻿# 409 CFG
+# 409 CFG
 
-Enter a grammar, prepare its start, and remove epsilon and unit rules.
-
-## Team
-
-| Member | Assigned work | Testing |
-| --- | --- | --- |
-| Matt Lawrence | Roles 1 and 4: grammar input, start preparation, integration, validation, docs, and demo | Leads testing |
-| Steven Yang | Role 2: remove epsilon and unit productions | Helps with test cases and verification |
-| Devin Finn | Role 3: remove useless symbols, replace terminals, and split long rules | Helps with test cases and verification |
+Convert a context-free grammar to Chomsky Normal Form. The CLI and desktop app
+use the same conversion code and keep the grammar after every step.
 
 ## Run
 
-Double-click **start_gui.bat**, or run:
+Use **Python 3.14, 64-bit**. The app needs no extra packages.
+Double-click **start_gui.bat**, or run from this folder:
 
 ```powershell
-cd "C:\Users\mlawrence\Python Projects\Personal\409 CFG"
 python3.14 gui.py
 ```
 
-Use Python 3.14 with Tkinter. No extra packages needed.
+1. Paste grammar rules, or choose an example and click **Load example**.
+2. Click **Run**. The right side shows the final CNF grammar and the checks.
+3. Use **View step** to inspect any of the eight stages.
+4. Click **Save result** to save final CNF as a `.cfg` file.
 
-## Use
-
-1. Type or paste grammar rules, or choose an example and click **Load example**.
-2. Click **Run** to check input, prepare the start, and run Steven's steps.
-3. Click **Save result** to save the grammar ready for Devin as a `.cfg` file.
-
-**Save input** saves your editor text. **Clear** empties the editor and results.
-Editing the input clears old results, so saved output always matches the current grammar.
+**Save input** saves editor text. **Clear** clears input and results.
+Editing input clears old results. A failed conversion cannot be saved as final CNF.
+Green marks new or changed rules; blue marks changed declarations.
 
 ![Grammar workspace](sample_runs/gui_workspace.png)
 
-## Grammar notation
+## Input
 
 ```text
 V = {S}
@@ -41,73 +32,72 @@ Start = S
 S -> aSb | epsilon
 ```
 
-- `V` lists variables; `Sigma` lists terminals; `Start` names the start.
-- `|` separates alternatives. `epsilon` means the empty word.
-- Use spaces when names could be confused: `A B` is two symbols; `AB` can be one declared name.
+`V` lists variables, `Sigma` lists terminals, and `Start` names the start.
+`|` separates alternatives. `epsilon` or `?` means the empty word.
+For a quick example, just enter `S -> aSb | epsilon`; declarations are optional.
 
-For a quick grammar, just enter `S -> aSb | epsilon`.
+Use spaces if names could be confused: `A B` means two symbols; `AB` can be one
+whole declared name. Terminals such as `id` also count as one symbol.
+Errors explain what to fix and highlight an input line when available.
 
-Green marks new or changed rules. Blue marks changed declarations. If input is invalid,
-the message explains what to fix and highlights the line when available.
+## Command line
 
-## Learn the code
+```powershell
+python3.14 main.py examples/lecture/03_matching.cfg --save-result final_cnf.cfg
+python3.14 main.py --demo
+python3.14 main.py --check-cnf final_cnf.cfg --source examples/lecture/03_matching.cfg
+```
 
-**Help > Walkthrough** follows the current grammar through the real functions.
-**Help > Practice** has five short lessons, source/test viewers, and exercises.
-Close Help to return to your input and results.
+Each conversion prints all eight grammars, final CNF checks, and completion status.
+Exit status is `0` for success, `1` for failed or incomplete conversion/CNF checks,
+and `2` for input or command errors. Failed conversion leaves existing output alone.
 
-See [Matt Lawrence's walkthrough](STUDENT1_WALKTHROUGH.md) for the practice guide.
-Teammates adding conversion code can use [INTEGRATION.md](INTEGRATION.md).
-Devin can start with [DEVIN_HANDOFF.md](DEVIN_HANDOFF.md).
+The CLI also reads JSON for saved fixtures. Its fields are `variables`, `terminals`,
+`start`, and `productions`; each production has `lhs` and an `rhs` array of whole
+names. `[]` is epsilon. See `examples/02_start_on_rhs.json`.
+The GUI keeps classroom notation only. `--save-prepared` saves just start setup.
 
-## Current progress
-
-Matt's input and start setup and Steven's simplification run together in the
-CLI and GUI. Each CLI run shows the grammar after every finished step.
-Devin's three CNF steps are still pending. The current result is his input,
-not a finished CNF conversion.
-
-## Tests and saved runs
+## Check it
 
 ```powershell
 python3.14 -m unittest discover -s tests -v
-```
-
-Desktop tests need Tkinter and a display. They skip when either is unavailable.
-
-Examples are in `examples/`; saved output and screenshots are in [sample_runs/](sample_runs/).
-
-Run Steven's complete checks (nine grammars, three checks each):
-
-```powershell
 python3.14 tools/check_role2.py
-```
-
-List Devin's cases, then run his checks once his module is ready:
-
-```powershell
-python3.14 tools/check_role3.py --list-cases
 python3.14 tools/check_role3.py
+python3.14 tools/check_conversion.py
 ```
 
-Missing code returns status 2 and counts as pending. A failed check returns 1.
-The normal suite also checks Steven's real functions against 250 generated
-grammars and checks that unfinished or broken functions cannot pass the handoff tests.
+The suite covers all modules, real desktop widgets, broken integrations, and
+250 generated full conversions. Desktop tests skip if Tkinter or a display is
+unavailable. Language comparisons check words up to a stated length; passing
+CNF checks alone does not prove language equivalence.
 
-To refresh runs and rebuild the ZIP:
+## Team and files
+
+| Member | Work | Main files |
+| --- | --- | --- |
+| Matt Lawrence | Roles 1 and 4: input, start setup, integration, validation, testing lead, docs/demo | `model.py`, `lecture.py`, `start_symbol.py`, `pipeline.py`, `cnf_validator.py`, CLI/GUI, tests and docs |
+| Steven Yang | Role 2: epsilon and unit removal; testing support | `simplify_grammar.py`, Role 2 cases |
+| Devin Finn | Role 3: useless symbols, terminals, binary rules; testing support | `cnf_transforms.py` |
+
+Python modules are in `cfg_toolkit/`. See [INTEGRATION.md](INTEGRATION.md) for
+interfaces and the Part 4 checklist, [DEMO.md](DEMO.md) for a short demo, and
+[Matt's walkthrough](STUDENT1_WALKTHROUGH.md) for input/start practice.
+**Help > Walkthrough** and **Help > Practice** open those lessons in the app.
+
+Submission files:
+
+- [Three-page report](docs/CFG_Report.pdf) and [editable report](docs/CFG_Report.md).
+- [One-page contribution statement](docs/Team_Contributions.pdf).
+- [Input and complete output runs](sample_runs/) and [saved final CNF files](examples/final_cnf/).
+
+To refresh output and rebuild the submission ZIP:
 
 ```powershell
 python3.14 tools/generate_evidence.py
+python3.14 tools/build_documents.py
 python3.14 tools/package_handoff.py
 ```
 
-For the command-line version:
-
-```powershell
-python3.14 main.py examples/lecture/03_matching.cfg
-python3.14 main.py examples/02_start_on_rhs.json --save-result for_devin.cfg
-```
-
-The older `--save-prepared` option still saves only the start-setup step.
-Three ready-made inputs for Devin are in [examples/for_devin/](examples/for_devin/).
-
+The PDF builder alone needs `reportlab` and `pypdf`; install with
+`python3.14 -m pip install reportlab pypdf` if rebuilding PDFs.
+The ZIP is `Option1_CFG_CNF_Submission.zip`.

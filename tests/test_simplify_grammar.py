@@ -21,19 +21,26 @@ class SimplificationTests(unittest.TestCase):
         self.assertTrue(result.wasSuccessful(), output.getvalue())
         self.assertFalse(result.skipped)
 
-    def test_default_pipeline_stops_only_when_devins_work_is_needed(self):
+    def test_full_pipeline_keeps_stevens_intermediate_results(self):
         for case in EXAMPLES:
             with self.subTest(case=case.name):
                 result = run_pipeline(case.original)
                 self.assertEqual(
                     [step.stage for step in result.snapshots],
-                    ["original", "prepare_start", "remove_epsilon", "remove_units"],
+                    [
+                        "original",
+                        "prepare_start",
+                        "remove_epsilon",
+                        "remove_units",
+                        "remove_useless",
+                        "replace_terminals",
+                        "binarize",
+                        "final",
+                    ],
                 )
-                self.assertEqual(result.snapshots[-1].grammar, case.after_units)
-                self.assertEqual(
-                    result.pending, ("remove_useless", "replace_terminals", "binarize")
-                )
-                self.assertFalse(result.is_complete)
+                self.assertEqual(result.snapshots[3].grammar, case.after_units)
+                self.assertEqual(result.pending, ())
+                self.assertTrue(result.is_complete)
 
     def test_fixed_generated_grammars_preserve_words_and_stage_conditions(self):
         # A fixed seed gives the same 250 inputs on each run. Include empty

@@ -28,15 +28,23 @@ class CliTests(unittest.TestCase):
             check=False,
         )
 
-    def test_three_demo_runs_display_both_student1_stages(self):
+    def test_three_demo_runs_display_every_stage_and_final_check(self):
         completed = self.run_cli("--demo")
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        self.assertEqual(
-            completed.stdout.count("Matt Lawrence (grammar input): COMPLETE"), 3
-        )
         self.assertEqual(completed.stdout.count("1. Original grammar"), 3)
         self.assertEqual(completed.stdout.count("2. New-start handling"), 3)
-        self.assertEqual(completed.stdout.count("not a final CNF result"), 3)
+        for title in (
+            "remove epsilon",
+            "remove unit",
+            "remove useless",
+            "replace terminals",
+            "split long",
+        ):
+            self.assertEqual(completed.stdout.count(title), 3)
+        self.assertEqual(completed.stdout.count("8. Final CNF candidate"), 3)
+        self.assertEqual(completed.stdout.count("CNF checks: PASS"), 3)
+        self.assertEqual(completed.stdout.count("Conversion status: COMPLETE"), 3)
+        self.assertNotIn("Pending:", completed.stdout)
         self.assertIn("S_0 -> S", completed.stdout)
 
     def test_single_grammar_and_prepared_file_roundtrip(self):
@@ -49,19 +57,17 @@ class CliTests(unittest.TestCase):
                 read_grammar(target), prepare_start(read_grammar(source)).grammar
             )
 
-    def test_result_export_is_actual_output_for_devin(self):
+    def test_result_export_is_valid_final_cnf(self):
         source = ROOT / "examples" / "02_start_on_rhs.json"
         with tempfile.TemporaryDirectory(dir=str(ROOT)) as folder:
-            target = Path(folder) / "after_units.json"
+            target = Path(folder) / "final_cnf.json"
             result = self.run_cli(str(source), "--save-result", str(target))
             self.assertEqual(result.returncode, 0, result.stderr)
             expected = run_pipeline(read_grammar(source)).snapshots[-1].grammar
             self.assertEqual(read_grammar(target), expected)
-            self.assertIn(
-                "Steven Yang (epsilon and unit removal): COMPLETE", result.stdout
-            )
-            self.assertNotIn("Pending: Steven", result.stdout)
-            self.assertIn("Pending: Devin", result.stdout)
+            self.assertIn("CNF checks: PASS", result.stdout)
+            self.assertNotIn("Pending:", result.stdout)
+            self.assertIn("Saved final CNF grammar", result.stdout)
 
     def test_result_export_cannot_overwrite_input(self):
         with tempfile.TemporaryDirectory(dir=str(ROOT)) as folder:

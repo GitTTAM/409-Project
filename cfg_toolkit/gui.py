@@ -10,6 +10,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 
+from .cnf_validator import format_cnf_report
 from .gui_support import explain_input_error
 from .learning import (
     LESSONS,
@@ -32,7 +33,7 @@ EXAMPLES = (
     ("Ambiguous input (fix me)", "examples/practice/ambiguous.cfg"),
 )
 FILE_TYPES = (("Grammar", "*.cfg"),)
-PENDING_NOTE = "Next: Devin's CNF steps. Full conversion is still pending."
+VIEW_NOTE = "Choose a step to review. Save result always saves the final CNF grammar."
 
 
 class GrammarApp:
@@ -240,6 +241,10 @@ class GrammarApp:
             state="disabled",
         )
         self.save_button.pack(side="left")
+        ttk.Label(actions, text="View step").pack(side="left", padx=(20, 8))
+        self.result_step = ttk.Combobox(actions, state="disabled", width=54)
+        self.result_step.pack(side="left", fill="x", expand=True)
+        self.result_step.bind("<<ComboboxSelected>>", self._render_results)
         ttk.Label(
             self.workspace,
             text="Green = new or changed rule   |   Blue = changed declaration",
@@ -248,8 +253,8 @@ class GrammarApp:
         comparison = ttk.Panedwindow(self.workspace, orient="horizontal")
         comparison.grid(row=5, column=0, sticky="nsew")
         self.original_view = self._comparison_panel(comparison, "Original grammar")
-        self.result_view = self._comparison_panel(comparison, "After Steven's steps")
-        ttk.Label(self.workspace, text=PENDING_NOTE, wraplength=1080).grid(
+        self.result_view = self._comparison_panel(comparison, "Selected step")
+        ttk.Label(self.workspace, text=VIEW_NOTE, wraplength=1080).grid(
             row=6, column=0, sticky="w", pady=(9, 0)
         )
 
@@ -297,7 +302,10 @@ class GrammarApp:
             navigation, text="Show Python function", command=self._show_walkthrough_code
         )
         self.walkthrough_source_button.pack(side="left", padx=8)
-        ttk.Label(self.walkthrough, text=PENDING_NOTE).pack(anchor="w")
+        ttk.Label(
+            self.walkthrough,
+            text="This guide covers input and start setup. Review all conversion steps in the workspace.",
+        ).pack(anchor="w")
 
     def _build_practice(self):
         ttk.Label(
@@ -410,7 +418,7 @@ class GrammarApp:
         self.loaded_path = Path(path).resolve() if path else None
         self.dirty = False
         self.walkthrough_index = 0
-        self._invalidate_results("Ready. Click Run to check and prepare the grammar.")
+        self._invalidate_results("Ready. Click Run to convert the grammar.")
 
     def _confirm_replace(self):
         self._refresh_if_edited()
@@ -477,14 +485,27 @@ class GrammarApp:
         return True
 
     def run_input(self):
-        """Run every available step and show the grammar ready for Devin."""
+        """Convert once, show the final check, and keep all intermediate grammars."""
         self._refresh_if_edited()
         if self.grammar is None and not self.validate_input():
             return False
         self.preparation = prepare_start(self.grammar)
-        self.pipeline_result = run_pipeline(self.grammar)
+        try:
+            self.pipeline_result = run_pipeline(self.grammar)
+        except (ValueError, TypeError) as error:
+            self._invalidate_results(
+                "Conversion failed. See the message beside the editor."
+            )
+            self._put(self.feedback, "Conversion error: {}".format(error))
+            return False
+        self.result_step.configure(
+            values=[step.title for step in self.pipeline_result.snapshots],
+            state="readonly",
+        )
+        self.result_step.current(len(self.pipeline_result.snapshots) - 1)
         self._render_results()
-        self.save_button.configure(state="normal")
+        complete = self.pipeline_result.is_complete
+        self.save_button.configure(state="normal" if complete else "disabled")
         if self.preparation.added:
             message = "{} appears on a right side.\n\nAdded {} -> {}.".format(
                 self.grammar.start, self.preparation.new_start, self.grammar.start
@@ -495,23 +516,22 @@ class GrammarApp:
                     self.grammar.start
                 )
             )
-        self._put(
-            self.feedback,
-            message + "\n\nSteven's steps finished: epsilon and unit rules removed."
-            "\n\nNext: Devin's CNF steps.",
+        report = self.pipeline_result.cnf_report
+        check = (
+            format_cnf_report(report)
+            if report
+            else "Conversion incomplete: some steps are missing."
         )
+        self._put(self.feedback, message + "\n\n" + check)
         self.status.set(
-            "Run finished. "
-            + (
-                "Result is ready for Devin."
-                if self.preparation.added
-                else "No new start was needed."
-            )
+            "Conversion complete. CNF checks passed."
+            if complete
+            else "Conversion failed. Result cannot be saved."
         )
         self._render_walkthrough()
-        return True
+        return complete
 
-    def _render_results(self):
+    def _render_results(self, event=None):
         if self.grammar is None:
             self._put(
                 self.original_view,
@@ -520,13 +540,17 @@ class GrammarApp:
         else:
             self._put(self.original_view, dumps_lecture(self.grammar))
         if self.pipeline_result is None:
+            self.result_step.configure(state="disabled", values=())
+            self.result_step.set("")
             self._put(
                 self.result_view,
-                "Click Run to see the result after epsilon and unit removal.",
+                "Click Run to see the final CNF grammar and each conversion step.",
             )
             return
         original = dumps_lecture(self.grammar)
-        current = dumps_lecture(self.pipeline_result.snapshots[-1].grammar)
+        current = dumps_lecture(
+            self.pipeline_result.snapshots[self.result_step.current()].grammar
+        )
         self._put(self.result_view, current)
         original_lines = set(original.splitlines())
         for number, line in enumerate(current.splitlines(), 1):
@@ -578,9 +602,9 @@ class GrammarApp:
 
     def save_result(self):
         self._refresh_if_edited()
-        if self.pipeline_result is None:
+        if self.pipeline_result is None or not self.pipeline_result.is_complete:
             return
-        path = self._choose_save_path("Save current result", "for_devin.cfg")
+        path = self._choose_save_path("Save final CNF", "final_cnf.cfg")
         if path is None:
             return
         try:

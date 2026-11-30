@@ -51,7 +51,7 @@ def main(arguments=None):
     result = unittest.TextTestRunner(verbosity=2).run(make_suite(*functions))
     if result.wasSuccessful():
         print(
-            "Role 2 cases passed. Devin's stages and full CNF conversion remain pending."
+            "Role 2 stage checks passed. Run check_conversion.py for the complete conversion checks."
         )
         print(
             "Words were compared through four tokens; this is not a proof of equivalence."

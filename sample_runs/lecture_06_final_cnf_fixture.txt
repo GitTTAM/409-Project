@@ -68,14 +68,60 @@ X_b -> b
 Z1 -> SX_b | b
 7 distinct rules; parentheses are literal terminals when declared.
 
-Matt Lawrence (grammar input): COMPLETE for this input.
+5. Devin Finn: remove useless symbols
+-------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S0, X_a, X_b, Z1}
+Sigma = {a, b}
+Start = S0
+S0 -> epsilon | X_aZ1
+S -> X_aZ1
+X_a -> a
+X_b -> b
+Z1 -> SX_b | b
+7 distinct rules; parentheses are literal terminals when declared.
 
-Steven Yang (epsilon and unit removal): COMPLETE for this input.
+6. Devin Finn: replace terminals in long RHSs
+---------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S0, X_a, X_b, Z1}
+Sigma = {a, b}
+Start = S0
+S0 -> epsilon | X_aZ1
+S -> X_aZ1
+X_a -> a
+X_b -> b
+Z1 -> SX_b | b
+7 distinct rules; parentheses are literal terminals when declared.
 
-Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result.
+7. Devin Finn: split long RHSs into binary rules
+------------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S0, X_a, X_b, Z1}
+Sigma = {a, b}
+Start = S0
+S0 -> epsilon | X_aZ1
+S -> X_aZ1
+X_a -> a
+X_b -> b
+Z1 -> SX_b | b
+7 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: remove useless symbols
+8. Final CNF candidate
+----------------------
+G = (V, Sigma, R, S)
+V = {S, S0, X_a, X_b, Z1}
+Sigma = {a, b}
+Start = S0
+S0 -> epsilon | X_aZ1
+S -> X_aZ1
+X_a -> a
+X_b -> b
+Z1 -> SX_b | b
+7 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: replace terminals in long RHSs
+CNF checks: PASS
+Source epsilon membership checked: True.
+Rule shapes and epsilon checks do not prove full language equivalence.
 
-  Pending: Devin Finn: split long RHSs into binary rules
+Conversion status: COMPLETE.

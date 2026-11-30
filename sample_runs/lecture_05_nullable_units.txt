@@ -61,14 +61,65 @@ B -> b
 S -> AS | ASA | SA | a | aB
 17 distinct rules; parentheses are literal terminals when declared.
 
-Matt Lawrence (grammar input): COMPLETE for this input.
+5. Devin Finn: remove useless symbols
+-------------------------------------
+G = (V, Sigma, R, S)
+V = {A, B, S, S_0}
+Sigma = {a, b}
+Start = S_0
+S_0 -> AS | ASA | SA | a | aB
+A -> AS | ASA | SA | a | aB | b
+B -> b
+S -> AS | ASA | SA | a | aB
+17 distinct rules; parentheses are literal terminals when declared.
 
-Steven Yang (epsilon and unit removal): COMPLETE for this input.
+6. Devin Finn: replace terminals in long RHSs
+---------------------------------------------
+G = (V, Sigma, R, S)
+V = {A, B, S, S_0, T_1}
+Sigma = {a, b}
+Start = S_0
+S_0 -> AS | ASA | SA | T_1B | a
+A -> AS | ASA | SA | T_1B | a | b
+B -> b
+S -> AS | ASA | SA | T_1B | a
+T_1 -> a
+18 distinct rules; parentheses are literal terminals when declared.
 
-Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result.
+7. Devin Finn: split long RHSs into binary rules
+------------------------------------------------
+G = (V, Sigma, R, S)
+V = {A, B, S, S_0, T_1, X_1, X_2, X_3}
+Sigma = {a, b}
+Start = S_0
+S_0 -> AS | AX_3 | SA | T_1B | a
+A -> AS | AX_1 | SA | T_1B | a | b
+B -> b
+S -> AS | AX_2 | SA | T_1B | a
+T_1 -> a
+X_1 -> SA
+X_2 -> SA
+X_3 -> SA
+21 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: remove useless symbols
+8. Final CNF candidate
+----------------------
+G = (V, Sigma, R, S)
+V = {A, B, S, S_0, T_1, X_1, X_2, X_3}
+Sigma = {a, b}
+Start = S_0
+S_0 -> AS | AX_3 | SA | T_1B | a
+A -> AS | AX_1 | SA | T_1B | a | b
+B -> b
+S -> AS | AX_2 | SA | T_1B | a
+T_1 -> a
+X_1 -> SA
+X_2 -> SA
+X_3 -> SA
+21 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: replace terminals in long RHSs
+CNF checks: PASS
+Source epsilon membership checked: False.
+Rule shapes and epsilon checks do not prove full language equivalence.
 
-  Pending: Devin Finn: split long RHSs into binary rules
+Conversion status: COMPLETE.

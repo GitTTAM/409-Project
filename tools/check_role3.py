@@ -1,4 +1,4 @@
-"""Run Devin Finn's functions once his module is available. Exit 2 means pending."""
+"""Run Devin Finn's stage and pipeline checks. Exit 2 means the module could not load."""
 
 import argparse
 import importlib

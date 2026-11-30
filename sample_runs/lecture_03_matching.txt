@@ -51,14 +51,58 @@ S_0 -> epsilon | aSb | ab
 S -> aSb | ab
 5 distinct rules; parentheses are literal terminals when declared.
 
-Matt Lawrence (grammar input): COMPLETE for this input.
+5. Devin Finn: remove useless symbols
+-------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0}
+Sigma = {a, b}
+Start = S_0
+S_0 -> epsilon | aSb | ab
+S -> aSb | ab
+5 distinct rules; parentheses are literal terminals when declared.
 
-Steven Yang (epsilon and unit removal): COMPLETE for this input.
+6. Devin Finn: replace terminals in long RHSs
+---------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2}
+Sigma = {a, b}
+Start = S_0
+S_0 -> epsilon | T_1ST_2 | T_1T_2
+S -> T_1ST_2 | T_1T_2
+T_1 -> a
+T_2 -> b
+7 distinct rules; parentheses are literal terminals when declared.
 
-Conversion status: PENDING transformations from Devin Finn; this is not a final CNF result.
+7. Devin Finn: split long RHSs into binary rules
+------------------------------------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2, X_1, X_2}
+Sigma = {a, b}
+Start = S_0
+S_0 -> epsilon | T_1T_2 | T_1X_2
+S -> T_1T_2 | T_1X_1
+T_1 -> a
+T_2 -> b
+X_1 -> ST_2
+X_2 -> ST_2
+9 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: remove useless symbols
+8. Final CNF candidate
+----------------------
+G = (V, Sigma, R, S)
+V = {S, S_0, T_1, T_2, X_1, X_2}
+Sigma = {a, b}
+Start = S_0
+S_0 -> epsilon | T_1T_2 | T_1X_2
+S -> T_1T_2 | T_1X_1
+T_1 -> a
+T_2 -> b
+X_1 -> ST_2
+X_2 -> ST_2
+9 distinct rules; parentheses are literal terminals when declared.
 
-  Pending: Devin Finn: replace terminals in long RHSs
+CNF checks: PASS
+Source epsilon membership checked: True.
+Rule shapes and epsilon checks do not prove full language equivalence.
 
-  Pending: Devin Finn: split long RHSs into binary rules
+Conversion status: COMPLETE.
