@@ -9,7 +9,7 @@ The CLI and GUI both call `run_pipeline()`; neither has its own conversion algor
 | --- | --- | --- |
 | 1. Original | `loads_lecture()` / `read_document()` | Matt Lawrence |
 | 2. Start setup | `prepare_start()` | Matt Lawrence |
-| 3. Epsilon removal | `eliminate_?_prods()` | Steven Yang |
+| 3. Epsilon removal | `eliminate_ε_prods()` | Steven Yang |
 | 4. Unit removal | `eliminate_unit_prods()` | Steven Yang; integration fixes by Matt |
 | 5. Useless symbols | `remove_useless()` | Devin Finn |
 | 6. Terminals in long rules | `replace_terminals()` | Devin Finn |

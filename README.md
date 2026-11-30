@@ -33,7 +33,7 @@ S -> aSb | epsilon
 ```
 
 `V` lists variables, `Sigma` lists terminals, and `Start` names the start.
-`|` separates alternatives. `epsilon` or `?` means the empty word.
+`|` separates alternatives. `epsilon` or `ε` means the empty word.
 For a quick example, just enter `S -> aSb | epsilon`; declarations are optional.
 
 Use spaces if names could be confused: `A B` means two symbols; `AB` can be one
@@ -86,6 +86,7 @@ interfaces and the Part 4 checklist, [DEMO.md](DEMO.md) for a short demo, and
 
 Submission files:
 
+- [Matt's Roles 1 and 4 write-up](Matt_Lawrence_Roles_1_and_4.docx).
 - [Three-page report](docs/CFG_Report.pdf) and [editable report](docs/CFG_Report.md).
 - [One-page contribution statement](docs/Team_Contributions.pdf).
 - [Input and complete output runs](sample_runs/) and [saved final CNF files](examples/final_cnf/).
