@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18382f">
+  <title>409 CFG · Grammar workshop</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="409 CFG home"><span class="brand-mark">409</span><span>Grammar workshop</span></a>
+    <span class="topbar-note">CFG <span aria-hidden="true">→</span> CNF</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">SEE HOW THE RULES CHANGE</p><h1>One grammar. Eight steps.</h1>
+      <p class="intro-copy">Convert your grammar, follow each change, and check the final result.</p></div>
+      <span class="intro-tag"><span class="dot"></span> Runs on your computer</span>
+    </section>
+
+    <div class="workspace">
+      <section class="card input-card" aria-labelledby="input-title">
+        <div class="card-heading"><div><p class="eyebrow">START HERE</p><h2 id="input-title">Your grammar</h2></div><span class="small-mark" aria-hidden="true">{ }</span></div>
+        <div class="example-picker">
+          <label for="example">Try an example</label>
+          <div class="example-controls"><select id="example"><option value="matching">Matching a's and b's</option><option value="nullable">Nullable variables</option><option value="tokens">Whole names and unit rules</option></select><button id="load-example" class="button button-small">Load</button></div>
+        </div>
+        <label class="sr-only" for="grammar-input">Grammar rules</label>
+        <textarea id="grammar-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="input-hint" placeholder="S -> aSb | epsilon"></textarea>
+        <p id="input-hint" class="input-hint">Use | for alternatives and epsilon for the empty word.</p>
+        <div class="input-actions"><button id="run" class="button button-primary">Convert grammar <span aria-hidden="true">→</span></button><button id="clear" class="button button-quiet">Clear</button><button id="save-input" class="text-button">Save input</button></div>
+        <p class="shortcut">Ctrl + Enter to convert</p>
+        <div id="input-error" class="input-error" role="alert" hidden></div>
+      </section>
+
+      <section class="card result-card" aria-labelledby="result-title">
+        <div class="card-heading result-heading"><div><p class="eyebrow">FOLLOW THE CONVERSION</p><h2 id="result-title">From CFG to CNF</h2></div><span id="status" class="status" role="status">Ready when you are</span></div>
+        <div class="result-body">
+          <nav id="steps" class="steps" aria-label="Conversion steps"></nav>
+          <div class="result-content">
+            <div id="empty-state" class="empty-state"><span class="empty-symbol" aria-hidden="true">S → ?</span><h3>Start with a grammar</h3><p>Load an example or write your own.<br>Convert to see every step here.</p></div>
+            <div id="step-view" hidden>
+              <div class="step-header"><div><p id="step-number" class="eyebrow"></p><h3 id="step-title" tabindex="-1"></h3></div><button id="save-result" class="button button-small" disabled>Save CNF <span aria-hidden="true">↓</span></button></div>
+              <p id="explanation" class="explanation"></p>
+              <dl class="stats"><div><dt>Variables</dt><dd id="variable-count"></dd></div><div><dt>Terminals</dt><dd id="terminal-count"></dd></div><div><dt>Rules</dt><dd id="rule-count"></dd></div><div><dt>Start</dt><dd id="start-variable"></dd></div></dl>
+              <div class="rules-heading"><span>Production rules</span><span id="change-count" class="change-count"></span></div>
+              <pre id="rules" class="rules" aria-label="Grammar at selected step"></pre>
+              <details id="removed" class="removed" hidden><summary id="removed-summary"></summary><pre id="removed-rules"></pre></details>
+              <div id="checks" class="checks" aria-live="polite"></div>
+              <div class="step-navigation"><button id="previous" class="text-button">← Previous</button><button id="next" class="text-button">Next step →</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer"><p>Green marks added rules. Open removed rules to see what disappeared.</p><p>Matt Lawrence · Steven Yang · Devin Finn</p></footer>
+  </main>
+</body>
+</html>

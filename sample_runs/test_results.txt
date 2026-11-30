@@ -175,8 +175,21 @@ test_no_wrapper_for_isolated_start_even_when_nullable (test_start_symbol.StartSy
 test_original_is_unchanged_and_preparation_is_idempotent (test_start_symbol.StartSymbolTests.test_original_is_unchanged_and_preparation_is_idempotent) ... ok
 test_recursive_nullable_start_gets_fresh_wrapper (test_start_symbol.StartSymbolTests.test_recursive_nullable_start_gets_fresh_wrapper) ... ok
 test_start_in_any_rhs_position_is_detected (test_start_symbol.StartSymbolTests.test_start_in_any_rhs_position_is_detected) ... ok
+test_all_eight_serialized_snapshots_match_the_python_pipeline (test_web.BrowserConversionTests.test_all_eight_serialized_snapshots_match_the_python_pipeline) ... ok
+test_empty_word_and_empty_language_are_distinct (test_web.BrowserConversionTests.test_empty_word_and_empty_language_are_distinct) ... ok
+test_bad_grammar_has_line_number_and_correction_hint (test_web.BrowserHttpTests.test_bad_grammar_has_line_number_and_correction_hint) ... ok
+test_conversion_returns_final_cnf (test_web.BrowserHttpTests.test_conversion_returns_final_cnf) ... ok
+test_failed_transform_does_not_claim_success (test_web.BrowserHttpTests.test_failed_transform_does_not_claim_success) ... ok
+test_invalid_json_and_wrong_payload_types_are_rejected (test_web.BrowserHttpTests.test_invalid_json_and_wrong_payload_types_are_rejected) ... ok
+test_matching_local_origin_is_accepted (test_web.BrowserHttpTests.test_matching_local_origin_is_accepted) ... ok
+test_only_browser_assets_are_public (test_web.BrowserHttpTests.test_only_browser_assets_are_public) ... ok
+test_only_json_posts_are_accepted (test_web.BrowserHttpTests.test_only_json_posts_are_accepted) ... ok
+test_other_hosts_and_origins_are_rejected (test_web.BrowserHttpTests.test_other_hosts_and_origins_are_rejected) ... ok
+test_oversized_request_is_rejected (test_web.BrowserHttpTests.test_oversized_request_is_rejected) ... ok
+test_page_css_and_compiled_typescript_are_served (test_web.BrowserHttpTests.test_page_css_and_compiled_typescript_are_served) ... ok
+test_unknown_post_route_is_rejected (test_web.BrowserHttpTests.test_unknown_post_route_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 172 tests in 7.544s
+Ran 185 tests in 7.954s
 
 OK

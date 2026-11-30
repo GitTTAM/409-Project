@@ -4,6 +4,15 @@ Use Python 3.14 from this folder. The demo takes about five minutes.
 
 ## Show the app
 
+For the browser view, run `python3.14 web.py` or double-click `start_web.bat`.
+Load an example and click Convert grammar. Select the numbered steps, show green
+added rules and the removed-rules section, then use Save CNF. Final highlights
+compare with the original grammar. Downloads use the final result even when an
+earlier step is selected. Python performs every conversion; TypeScript and CSS
+provide the browser interaction and layout. This view works without Node.js.
+
+The desktop version is also available:
+
 ```powershell
 python3.14 gui.py
 ```

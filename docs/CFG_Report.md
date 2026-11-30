@@ -7,6 +7,9 @@ Matt Lawrence, Steven Yang, and Devin Finn | ICSI 409 | November 30, 2026
 Our program reads a context-free grammar, converts it to Chomsky Normal Form
 (CNF), and shows the grammar after every major step. It has a command-line
 version and a small Tkinter desktop window. Both use the same conversion pipeline.
+An optional browser view adds TypeScript interaction and CSS styling. A local
+Python server calls that same pipeline; no conversion algorithm is duplicated.
+Built JavaScript is included, so Node.js is only needed for browser development.
 The final allowed rules are A -> B C and A -> a, plus start -> epsilon when the
 original language contains the empty word. The start never appears on a right side.
 
@@ -104,7 +107,7 @@ The helper computes a fixed point over terminal words within the length limit,
 so cycles do not require an arbitrary derivation-depth cutoff. Whole terminals
 such as id count as one token rather than two characters.
 
-The final Python 3.14.5 run passed 172 tests with no skips, including desktop tests.
+The final Python 3.14.5 run passed 185 tests with no skips, including desktop and API tests.
 The normal test suite includes 250 deterministic generated full conversions.
 Every snapshot is compared with its source through three tokens, and checks
 also enforce the expected intermediate rule conditions. Another generated set
@@ -116,7 +119,9 @@ Other cases cover repeated nullable variables, indirect epsilon, unit cycles
 with and without exits, useless symbols, helper-name collisions, already-CNF
 input, empty language, and epsilon-only language. CLI tests check errors and exit
 statuses. Real Tkinter tests check all eight selectable stages, final saving,
-stale-input invalidation, and failed conversion. Reproducible commands and raw
+stale-input invalidation, and failed conversion. Twelve Edge browser checks also
+cover navigation, downloads, errors, stale responses, safe text, and mobile layout.
+Reproducible commands and raw
 results are listed in README.md, INTEGRATION.md, and sample_runs/test_results.txt.
 DEMO.md gives a short demonstration each teammate can explain.
 

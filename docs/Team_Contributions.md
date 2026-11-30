@@ -8,11 +8,12 @@ Grammar input and representation; classroom/JSON readers; validation of symbols
 and productions; original-grammar display; fresh-start handling. Integration
 of the team modules, unit-closure fixes, CNF validator, CLI and GUI wiring,
 intermediate/final output, test infrastructure, saved runs, report, and demo guide.
+Optional TypeScript/CSS browser view with the same Python converter and browser tests.
 Matt leads final integration and testing.
 
 Main files: cfg_toolkit/model.py, grammar_io.py, lecture.py, document_io.py,
 start_symbol.py, pipeline.py, cnf_validator.py, cli.py, gui.py, gui_support.py,
-learning.py; tests/, tools/, README.md, INTEGRATION.md, DEMO.md, docs/.
+learning.py, web_server.py, web.py, web/; tests/, tools/, README.md, INTEGRATION.md, DEMO.md, docs/.
 
 ## Steven Yang - Role 2; testing support for Role 4
 

@@ -1,7 +1,7 @@
 # How the parts fit
 
 All five transformations are connected. Use Python 3.14, 64-bit.
-The CLI and GUI both call `run_pipeline()`; neither has its own conversion algorithm.
+The CLI, desktop GUI, and browser view call `run_pipeline()`; all three use the same conversion algorithms.
 
 ## Conversion order
 
@@ -82,9 +82,10 @@ productivity first, then reachability in the remaining grammar.
 
 This maps evidence to the rubric; it does not predict an instructor's score.
 
-Final verification: November 30, 2026, Python 3.14.5 (64-bit), 172 tests passed
+Final verification: November 30, 2026, Python 3.14.5 (64-bit), 185 tests passed
 with no skips, including real desktop tests. The separate role runners passed
 27 and 28 checks, and all three known-language conversion checks passed.
+The browser view also passed 12 interaction checks in Microsoft Edge.
 
 ## Run the checks
 
@@ -109,6 +110,23 @@ source includes epsilon. It does not establish equivalence for every word.
 A wrong grammar can still have valid CNF shapes; language tests are separate.
 
 ## Files to extend
+
+The browser view starts with `python3.14 web.py` or `start_web.bat`.
+`cfg_toolkit/web_server.py` serves three fixed assets and the local conversion
+endpoint. It calls the real parser and pipeline, then returns all eight snapshots
+and the final report as JSON. It binds only to 127.0.0.1.
+
+`web/src/app.ts` handles stage selection, change highlights, errors, and downloads.
+`web/styles.css` controls the layout and colors; `web/index.html` holds the page.
+Intermediate changes are compared with the previous stage; final highlights
+compare the complete conversion with the original. Save CNF always downloads
+the final validated grammar. An edit cancels the pending request and clears results.
+
+Built JavaScript is included under `web/assets/`, so running needs only Python.
+For browser development, run `npm ci`, `npm run build`, and `npm run check` inside
+`web/`. `npm run test:browser` uses an installed Edge browser and starts/stops its
+own Python server. Set `CFG_BROWSER` to another Chromium executable if needed.
+The browser log and desktop/mobile captures are in `sample_runs/`.
 
 - New input: add a fixture under `examples/` and expected behavior in `tests/`.
 - Conversion changes: edit the owning module and run its role runner plus the full suite.

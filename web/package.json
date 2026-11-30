@@ -1,0 +1,15 @@
+{
+  "name": "409-cfg-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test:browser": "node check-browser.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1",
+    "typescript": "7.0.2"
+  }
+}

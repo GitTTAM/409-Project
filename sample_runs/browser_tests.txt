@@ -1,0 +1,19 @@
+Command: npm --prefix web run test:browser
+Node: v24.15.0
+Browser: Microsoft Edge 158.0.4370.45
+
+PASS: Initial state waits for conversion
+PASS: Three examples convert through the real Python API
+PASS: Every step displays the actual rule count
+PASS: Added and removed rules are visible
+PASS: Save CNF always downloads final, even while viewing an earlier step
+PASS: Save input preserves editor text
+PASS: Editing clears results and disables final saving
+PASS: Bad input shows the real line and spacing hint
+PASS: Markup inside terminal names stays plain text
+PASS: A late response cannot restore results after an edit
+PASS: Keyboard shortcut converts and Clear resets
+PASS: Mobile layout fits without page-wide overflow
+
+12 browser checks passed.
+The test used the real local Python converter, with one delayed-response case for stale-state handling.

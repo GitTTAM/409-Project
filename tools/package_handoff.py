@@ -12,15 +12,31 @@ ROOT_FILES = (
     ".python-version",
     "main.py",
     "gui.py",
+    "web.py",
     "start_gui.bat",
+    "start_web.bat",
     "README.md",
     "INTEGRATION.md",
     "DEVIN_HANDOFF.md",
     "STUDENT1_WALKTHROUGH.md",
     "DEMO.md",
 )
-FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs", "docs")
-FILE_TYPES = (".py", ".json", ".txt", ".cfg", ".grammar", ".png", ".md", ".pdf")
+FOLDERS = ("cfg_toolkit", "examples", "tests", "tools", "sample_runs", "docs", "web")
+FILE_TYPES = (
+    ".py",
+    ".json",
+    ".txt",
+    ".cfg",
+    ".grammar",
+    ".png",
+    ".md",
+    ".pdf",
+    ".ts",
+    ".js",
+    ".mjs",
+    ".css",
+    ".html",
+)
 
 
 def collect_files():
@@ -28,7 +44,9 @@ def collect_files():
     files = [ROOT / name for name in ROOT_FILES]
     for directory in FOLDERS:
         for path in (ROOT / directory).rglob("*"):
-            if not path.is_file() or "__pycache__" in path.parts:
+            if not path.is_file() or {"__pycache__", "node_modules"}.intersection(
+                path.parts
+            ):
                 continue
             if path.suffix in FILE_TYPES:
                 files.append(path)
